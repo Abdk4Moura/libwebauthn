@@ -21,7 +21,6 @@ path = "src/lib.rs"
 [dependencies]
 async-trait = "0.1.36"
 base64-url = "3.0.0"
-bluer = { version = "0.17", default-features = false, features = ["l2cap"] }
 btleplug = "0.11.7"
 aes = "0.8.2"
 futures = "0.3.5"
@@ -47,3 +46,8 @@ tracing = "0.1.29"
 tungstenite = { version = "0.26.2" }
 url = "2.5"
 uuid = { version = "1.5.0", features = ["serde", "v4"] }
+
+# The direct BLE L2CAP data channel needs BlueZ. Elsewhere the WebSocket
+# tunnel, which every phone supports, is the data channel.
+[target.'cfg(target_os = "linux")'.dependencies]
+bluer = { version = "0.17", default-features = false, features = ["l2cap"] }

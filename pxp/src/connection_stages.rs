@@ -8,6 +8,7 @@ use super::connection::{ConnectionState, PxpUpdate, UpdateSink};
 use super::crypto::{derive, KeyPurpose};
 use super::data_channel::{PxpDataChannel, WebSocketDataChannel};
 use super::known_devices::{ClientNonce, PxpKnownDevice, PxpKnownDeviceInfoStore};
+#[cfg(target_os = "linux")]
 use super::l2cap::L2capDataChannel;
 use super::protocol::{self, PxpTunnelConnectionType, TunnelNoiseState};
 use super::qr_code_device::PxpQrCodeDevice;
@@ -50,6 +51,8 @@ pub(crate) struct ProximityCheckOutput {
 }
 
 /// L2CAP parameters from the advertisement suffix, for a BLE data channel.
+/// Read only where the L2CAP channel exists (Linux).
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct BleConnectionParams {
     pub address: BDAddr,
@@ -306,6 +309,7 @@ pub(crate) async fn connection_stage(
 async fn connect_data_channel(
     input: &ConnectionInput,
 ) -> Result<Box<dyn PxpDataChannel>, PxpError> {
+    #[cfg(target_os = "linux")]
     if let Some(ble) = input.ble {
         match L2capDataChannel::connect(ble.address, ble.address_type, ble.psm).await {
             Ok(channel) => {

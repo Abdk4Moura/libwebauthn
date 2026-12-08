@@ -28,6 +28,7 @@ mod crypto;
 mod data_channel;
 mod digit_encode;
 mod get_info;
+#[cfg(target_os = "linux")]
 mod l2cap;
 mod protocol;
 
