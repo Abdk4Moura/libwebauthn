@@ -67,6 +67,7 @@ fn bonded_or_refused(state: BondingState) -> Result<(), Error> {
 
 /// btleplug doesn't expose the adapter index, so we walk the bluez
 /// ObjectManager tree and match the first device with this address.
+#[cfg(target_os = "linux")]
 fn query_bluez_bonded(address: BDAddr) -> Result<(bool, bool), String> {
     use dbus::arg::{PropMap, RefArg};
     use dbus::blocking::stdintf::org_freedesktop_dbus::ObjectManager;
@@ -102,6 +103,14 @@ fn query_bluez_bonded(address: BDAddr) -> Result<(bool, bool), String> {
     }
 
     Err("device not found in bluez ObjectManager".to_string())
+}
+
+/// Without BlueZ the bonding state cannot be read, so it is Unknown and the
+/// link is refused: BLE authenticators stay Linux-only, while hybrid (which
+/// makes no GATT connection) is unaffected.
+#[cfg(not(target_os = "linux"))]
+fn query_bluez_bonded(_address: BDAddr) -> Result<(bool, bool), String> {
+    Err("bonding state is only available through BlueZ".to_string())
 }
 
 #[cfg(test)]
